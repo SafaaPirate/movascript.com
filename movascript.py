@@ -1,9 +1,9 @@
 
-import re
 import os
+import re
 import sys
 
-# --- MovaScript v1.0 Official Interpreter ---
+# MovaScript v1.0 Interpreter
 
 VAULT_FILE = "mova.vault"
 CODE_FILE = "index.mova"
@@ -16,16 +16,17 @@ updated_memories = {}
 last_var = None
 last_input = ""
 last_recalled = None
+last_value = None
 
 
 # --------------------------------------------------
-# 1. VALUE PARSING
+# 1. VALUE HANDLING
 # --------------------------------------------------
 
 def parse_value(raw):
     raw = str(raw).strip()
 
-    if raw.lstrip("-").isdigit():
+    if re.fullmatch(r"[+-]?\d+", raw):
         return int(raw)
 
     try:
@@ -41,6 +42,20 @@ def numeric_value(value):
         return None
 
 
+def normalize_memory_key(key):
+    key = str(key).strip()
+    return key.replace("#{", "{", 1)
+
+
+def extract_memory_key(reference):
+    match = re.search(r"memory#([^;\s\"')]+)", reference)
+
+    if not match:
+        return None
+
+    return normalize_memory_key(match.group(1))
+
+
 # --------------------------------------------------
 # 2. VAULT LOADING
 # --------------------------------------------------
@@ -52,8 +67,8 @@ def load_vault():
     section = None
 
     with open(VAULT_FILE, "r", encoding="utf-8") as file:
-        for line in file:
-            line = line.strip()
+        for raw_line in file:
+            line = raw_line.strip()
 
             if not line:
                 continue
@@ -62,42 +77,46 @@ def load_vault():
                 continue
 
             if line == "variable=":
-                section = "var"
+                section = "variable"
                 continue
 
-            elif line == "memory=":
-                section = "mem"
+            if line == "memory=":
+                section = "memory"
                 continue
 
-            elif line == "erased memory:=":
+            if line == "erased memory:=":
                 section = "erased"
                 continue
 
-            elif line == "updated-memory=":
+            if line == "updated-memory=":
                 section = "updated"
                 continue
 
             if "=" not in line:
                 continue
 
-            key, value = line.split("=", 1)
-            parsed = parse_value(value)
+            key, raw_value = line.split("=", 1)
+            value = parse_value(raw_value)
 
-            if section == "var" and key.startswith("variable#"):
-                variables[key[len("variable#"):]] = parsed
+            if section == "variable" and key.startswith("variable#"):
+                variables[key[len("variable#"):]] = value
 
-            elif section == "mem" and key.startswith("memory#"):
-                memories[key[len("memory#"):]] = parsed
+            elif section == "memory" and key.startswith("memory#"):
+                memories[
+                    normalize_memory_key(key[len("memory#"):])
+                ] = value
 
             elif section == "erased":
-                erased_memories[key] = parsed
+                erased_memories[key] = value
 
             elif section == "updated" and key.startswith(
                 "keep/updated/memory#"
             ):
                 updated_memories[
-                    key[len("keep/updated/memory#"):]
-                ] = parsed
+                    normalize_memory_key(
+                        key[len("keep/updated/memory#"):]
+                    )
+                ] = value
 
 
 # --------------------------------------------------
@@ -106,7 +125,6 @@ def load_vault():
 
 def save_vault():
     with open(VAULT_FILE, "w", encoding="utf-8") as file:
-
         file.write("vault-memory-client:\n")
 
         file.write("variable=\n")
@@ -123,69 +141,105 @@ def save_vault():
 
         file.write("updated-memory=\n")
         for key, value in updated_memories.items():
-            file.write(
-                f"keep/updated/memory#{key}={value}\n"
-            )
+            file.write(f"keep/updated/memory#{key}={value}\n")
 
 
 # --------------------------------------------------
-# 4. ID AND REFERENCE RESOLUTION
+# 4. VARIABLE AND MEMORY ID RESOLUTION
 # --------------------------------------------------
 
-def get_value_by_id(id_str, search_memories=True):
+def lookup_id(identifier, source):
+    identifier = str(identifier).strip()
 
-    id_str = str(id_str).strip()
+    if not identifier:
+        return None
 
-    for key, value in variables.items():
-        if f"{{{id_str}}}" in key or key == id_str:
-            return value
+    matches = []
 
-    if search_memories:
-        for key, value in memories.items():
-            if f"{{{id_str}}}" in key or key == id_str:
-                return value
+    for key, value in source.items():
+        key = str(key)
+
+        if key == identifier:
+            matches.append(value)
+            continue
+
+        if re.search(
+            r"id\{" + re.escape(identifier) + r"\}",
+            key
+        ):
+            matches.append(value)
+
+    if len(matches) == 1:
+        return matches[0]
 
     return None
 
 
 def resolve_reference(reference):
+    reference = str(reference).strip()
+    reference = reference.strip('"').strip("'")
 
-    reference = reference.strip().strip('"').strip("'")
+    # Remove the documented display wrapper.
+    if reference.startswith("(variable)"):
+        reference = reference[len("(variable)"):]
 
+    # variable#id{...}value
     if reference.startswith("variable#"):
+        match = re.search(r"id\{([^{}]+)\}", reference)
+
+        if match:
+            return lookup_id(match.group(1), variables)
+
         key = reference[len("variable#"):]
 
         if key in variables:
             return variables[key]
 
+        return None
+
+    # memory#nameid{...}
     if reference.startswith("memory#"):
-        key = reference[len("memory#"):]
+        key = normalize_memory_key(
+            reference[len("memory#"):]
+        )
 
-        if key in memories:
-            return memories[key]
+        return memories.get(key)
 
+    # id{...}
+    id_match = re.fullmatch(r"id\{([^{}]+)\}", reference)
+
+    if id_match:
+        identifier = id_match.group(1)
+
+        value = lookup_id(identifier, variables)
+
+        if value is not None:
+            return value
+
+        return lookup_id(identifier, memories)
+
+    # Direct variable name.
     if reference in variables:
         return variables[reference]
 
+    # Direct memory key.
     if reference in memories:
         return memories[reference]
 
-    id_match = re.search(r"\{(.*?)\}", reference)
+    # A reference containing an ID.
+    id_match = re.search(r"id\{([^{}]+)\}", reference)
 
     if id_match:
-        return get_value_by_id(id_match.group(1))
+        identifier = id_match.group(1)
+
+        value = lookup_id(identifier, variables)
+
+        if value is not None:
+            return value
+
+        return lookup_id(identifier, memories)
 
     return None
-
-
-def get_memory_reference(reference):
-
-    match = re.search(r"memory#([^\s\";]+)", reference)
-
-    if not match:
-        return None
-
-    return match.group(1)
 
 
 # --------------------------------------------------
@@ -193,7 +247,6 @@ def get_memory_reference(reference):
 # --------------------------------------------------
 
 def get_current_value():
-
     input_number = numeric_value(last_input)
 
     if input_number is not None:
@@ -205,43 +258,51 @@ def get_current_value():
         if value is not None:
             return value
 
+    if last_value is not None:
+        value = numeric_value(last_value)
+
+        if value is not None:
+            return value
+
     if variables:
         value = numeric_value(list(variables.values())[-1])
 
         if value is not None:
             return value
 
-    return 0.0
+    return None
 
 
-def eval_gt_lt(expr_line):
+def eval_gt_lt(expression):
+    expression = expression.strip()
 
-    is_gt = expr_line.startswith("GT")
+    is_greater = expression.startswith("GT")
 
-    expression = expr_line[2:].strip()
-
-    # Direct number, ID, variable ID, or memory ID.
-    if expression.startswith("variable#") or expression.startswith("memory#"):
-        target_value = resolve_reference(expression)
-
-    elif expression.startswith("id{"):
-        target_value = resolve_reference(expression)
-
-    elif "{" in expression and "}" in expression:
-        target_value = resolve_reference(expression)
-
-    else:
-        target_value = parse_value(expression)
-
-    target_number = numeric_value(target_value)
-
-    if target_number is None:
-        print(f"[Error: Invalid GT/LT target: {expression}]")
+    if not (
+        expression.startswith("GT")
+        or expression.startswith("LT")
+    ):
         return False
 
+    target = expression[2:].strip()
+
+    if not target:
+        print("[Error: Missing GT/LT comparison target]")
+        return False
+
+    if re.fullmatch(r"[+-]?\d+(?:\.\d+)?", target):
+        target_value = parse_value(target)
+    else:
+        target_value = resolve_reference(target)
+
+    target_number = numeric_value(target_value)
     current_number = get_current_value()
 
-    if is_gt:
+    if target_number is None or current_number is None:
+        print("[Error: Invalid GT/LT comparison value]")
+        return False
+
+    if is_greater:
         return current_number > target_number
 
     return current_number < target_number
@@ -252,8 +313,12 @@ def eval_gt_lt(expr_line):
 # --------------------------------------------------
 
 def calculate_expression(raw_calc):
+    raw_calc = raw_calc.strip()
 
-    if not raw_calc.startswith("[") or not raw_calc.endswith("]"):
+    if not (
+        raw_calc.startswith("[")
+        and raw_calc.endswith("]")
+    ):
         print("[Error: Invalid calculation syntax]")
         return None
 
@@ -263,14 +328,13 @@ def calculate_expression(raw_calc):
         print("[Error: Invalid calculation expression]")
         return None
 
-    operation, rest = expression.split("=", 1)
-
+    operation, operands = expression.split("=", 1)
     operation = operation.strip()
 
-    parts = rest.split("&", 1)
+    parts = operands.split("&")
 
     if len(parts) != 2:
-        print("[Error: Two operands are required]")
+        print("[Error: Exactly two operands are required]")
         return None
 
     left = parts[0].strip()
@@ -321,503 +385,508 @@ def calculate_expression(raw_calc):
 # --------------------------------------------------
 
 def evaluate_condition(header, condition_line):
-
     condition_line = condition_line.strip()
 
-    # Positive memory matching:
-    # (If) match:
-    # memory#nameid{ID}
-    #
-    # The documentation's ".." is a placeholder.
-    # It must be replaced before execution.
-
+    # Positive memory matching.
     if "match" in header.lower():
-
         if condition_line == "..":
-            print("[Error: Replace the '..' placeholder with a memory reference]")
+            print("[Error: Replace the '..' placeholder]")
             return False
 
-        memory_key = get_memory_reference(condition_line)
+        memory_key = extract_memory_key(condition_line)
 
         if memory_key is None:
-            print("[Error: Memory reference not found in match condition]")
+            print("[Error: Invalid memory match reference]")
             return False
 
-        memory_value = memories.get(memory_key)
-
-        if memory_value is None:
+        if memory_key not in memories:
             print(f"[Error: Memory '{memory_key}' not found]")
             return False
 
-        return str(last_input) == str(memory_value)
+        return str(last_input) == str(memories[memory_key])
 
-    # Negative memory matching:
-    # input="not-match-memory#nameid{ID}"
-
+    # Negative memory matching.
     if "not-match-memory#" in condition_line:
-
-        memory_key = get_memory_reference(condition_line)
+        memory_key = extract_memory_key(condition_line)
 
         if memory_key is None:
+            print("[Error: Invalid negative memory reference]")
             return False
 
-        memory_value = memories.get(memory_key)
-
-        if memory_value is None:
+        if memory_key not in memories:
             return True
 
-        return str(last_input) != str(memory_value)
+        return str(last_input) != str(memories[memory_key])
 
     # Ordinary memory matching.
-
     if "memory#" in condition_line:
+        memory_key = extract_memory_key(condition_line)
 
-        memory_key = get_memory_reference(condition_line)
-
-        if memory_key is None:
+        if memory_key is None or memory_key not in memories:
             return False
 
-        memory_value = memories.get(memory_key)
+        return str(last_input) == str(memories[memory_key])
 
-        if memory_value is None:
-            return False
-
-        return str(last_input) == str(memory_value)
-
-    # Variable comparison:
+    # Variable equality:
     # "Score"={100}
-
     if "={" in condition_line:
+        match = re.fullmatch(
+            r'\s*"?([^"]+?)"?\s*=\{(.*)\}\s*',
+            condition_line
+        )
 
-        variable_name, expected = condition_line.split("={", 1)
+        if not match:
+            print("[Error: Invalid variable comparison]")
+            return False
 
-        variable_name = variable_name.strip().strip('"')
-        expected = expected.rstrip("}").strip()
+        variable_name = match.group(1).strip()
+        expected = parse_value(match.group(2))
 
-        actual = None
+        if variable_name not in variables:
+            print(f"[Error: Variable '{variable_name}' not found]")
+            return False
 
-        if variable_name in variables:
-            actual = variables[variable_name]
+        return str(variables[variable_name]) == str(expected)
 
-        else:
-            for key, value in variables.items():
-                if key.lower().startswith(variable_name.lower()):
-                    actual = value
-                    break
-
-        if actual is None:
-            actual = get_value_by_id(variable_name)
-
-        return str(actual) == str(parse_value(expected))
-
-    # GT / LT comparisons.
-
-    if condition_line.startswith("GT") or condition_line.startswith("LT"):
+    # GT / LT.
+    if condition_line.startswith(("GT", "LT")):
         return eval_gt_lt(condition_line)
 
+    print("[Error: Unknown conditional expression]")
     return False
 
 
 # --------------------------------------------------
-# 8. MAIN INTERPRETER
+# 8. DISPLAY AND INPUT
+# --------------------------------------------------
+
+def display_value(target):
+    target = target.strip()
+
+    if target.startswith("*") and target.endswith("*"):
+        print(target[1:-1])
+        return
+
+    # display.text=(variable)
+    # display.text=(variable)#id{...}
+    if target.startswith("(variable)"):
+        reference = target[len("(variable)"):]
+        value = resolve_reference("variable#" + reference)
+
+        if value is not None:
+            print(value)
+        else:
+            print("[Error: Variable reference not found]")
+
+        return
+
+    # display.text=(variable-name)
+    if target.startswith("(") and target.endswith(")"):
+        reference = target[1:-1].strip()
+
+        if reference == "variable" and last_var:
+            reference = last_var
+
+        value = resolve_reference(reference)
+
+        if value is not None:
+            print(value)
+        else:
+            print(f"[Error: Reference '{reference}' not found]")
+
+        return
+
+    print("[Error: Invalid display syntax]")
+
+
+def get_input(target):
+    global last_input
+
+    target = target.strip()
+
+    if not (target.startswith("*") and target.endswith("*")):
+        print("[Error: Invalid input syntax]")
+        return
+
+    prompt = target[1:-1].strip()
+
+    if prompt.startswith("(") and prompt.endswith(")"):
+        prompt = prompt[1:-1].strip()
+
+    last_input = input(f"{prompt}: ")
+
+
+# --------------------------------------------------
+# 9. BLOCK COLLECTION
+# --------------------------------------------------
+
+def collect_operation(lines, start):
+    block = []
+    index = start + 1
+
+    while index < len(lines):
+        current = lines[index].strip()
+
+        if current == "End-operation":
+            return block, index + 1
+
+        block.append(current)
+        index += 1
+
+    print("[Error: Missing End-operation]")
+    return None, len(lines)
+
+
+def collect_conditional_actions(lines, start):
+    actions = []
+    index = start
+
+    while index < len(lines):
+        current = lines[index].strip()
+
+        if not current:
+            index += 1
+            continue
+
+        if current.startswith(("(If)", "(if)")):
+            break
+
+        if current.startswith("operation:<"):
+            operation_block, next_index = collect_operation(
+                lines, index
+            )
+
+            if operation_block is None:
+                return actions, len(lines)
+
+            actions.extend(lines[index:next_index])
+            index = next_index
+            continue
+
+        actions.append(lines[index])
+        index += 1
+
+    return actions, index
+
+
+# --------------------------------------------------
+# 10. OPERATION EXECUTION
+# --------------------------------------------------
+
+def run_operation(op_type, block):
+    global last_value
+
+    if op_type == "math":
+        for line in block:
+            line = line.strip()
+
+            if line.startswith("calculation:"):
+                expression = line[len("calculation:"):].strip()
+                result = calculate_expression(expression)
+
+                if result is not None:
+                    last_value = result
+                    print(result)
+
+        return
+
+    if op_type == "repeat":
+        count = None
+        body = []
+
+        for line in block:
+            line = line.strip()
+
+            if line.startswith("@intensity-") and line.endswith("-"):
+                intensity = line[len("@intensity-"):-1]
+
+                if not re.fullmatch(r"\d+", intensity):
+                    print("[Error: Invalid repeat intensity]")
+                    return
+
+                count = int(intensity)
+            else:
+                body.append(line)
+
+        if count is None:
+            print("[Error: Repeat intensity is missing]")
+            return
+
+        for _ in range(count):
+            run_lines(body)
+
+        return
+
+    if op_type == "forever":
+        body = []
+        intensity_found = False
+
+        for line in block:
+            line = line.strip()
+
+            if line == "@intensity-forever-":
+                intensity_found = True
+            else:
+                body.append(line)
+
+        if not intensity_found:
+            print("[Error: Forever intensity is missing]")
+            return
+
+        while True:
+            run_lines(body)
+
+    else:
+        print(f"[Error: Unknown operation: {op_type}]")
+
+
+# --------------------------------------------------
+# 11. MAIN INTERPRETER
 # --------------------------------------------------
 
 def run_lines(lines):
+    global last_var
+    global last_input
+    global last_recalled
+    global last_value
 
-    global last_var, last_input, last_recalled
+    index = 0
 
-    i = 0
+    while index < len(lines):
+        line = lines[index].strip()
 
-    while i < len(lines):
-
-        line = lines[i].strip()
-
-        # ------------------------------------------
-        # Empty lines and comments
-        # ------------------------------------------
-
+        # Empty lines and comments.
         if not line or (
             line.startswith("|") and line.endswith("|")
         ):
-            i += 1
+            index += 1
             continue
 
-        # ------------------------------------------
-        # Display text
-        # ------------------------------------------
-
+        # Display.
         if line.startswith("display.text="):
-
             target = line[len("display.text="):]
+            display_value(target)
+            index += 1
+            continue
 
-            if target.startswith("*") and target.endswith("*"):
-                print(target[1:-1])
+        # Declare variable.
+        if line.startswith("store-variable;") and line.endswith(":"):
+            name = line[len("store-variable;"):-1].strip()
 
-            elif target.startswith("("):
+            if not name:
+                print("[Error: Variable identifier is missing]")
+            else:
+                last_var = name
 
-                clean = target.strip("()")
+            index += 1
+            continue
 
-                value = resolve_reference(clean)
+        # Store variable value.
+        if line.startswith("store-value;") and line.endswith(":"):
+            raw_value = line[len("store-value;"):-1].strip()
 
-                if value is not None:
-                    print(value)
-
-                else:
-                    print(f"[Error: {clean} not found]")
-
-            i += 1
-
-        # ------------------------------------------
-        # Variable declaration
-        # ------------------------------------------
-
-        elif line.startswith("store-variable;") and line.endswith(":"):
-
-            last_var = line[len("store-variable;"):-1].strip()
-
-            i += 1
-
-        # ------------------------------------------
-        # Store variable value
-        # ------------------------------------------
-
-        elif line.startswith("store-value;") and line.endswith(":"):
-
-            raw_value = line[len("store-value;"):-1]
-
-            if last_var:
+            if last_var is None:
+                print("[Error: Declare a variable first]")
+            else:
                 variables[last_var] = parse_value(raw_value)
+                last_value = variables[last_var]
                 save_vault()
 
-            else:
-                print("[Error: Declare a variable first]")
+            index += 1
+            continue
 
-            i += 1
+        # Shorthand storage.
+        if line.startswith("store:") and line.endswith(";"):
+            raw_value = line[len("store:"):-1].strip()
+            target = last_var if last_var is not None else "default"
 
-        # ------------------------------------------
-        # Shorthand storage
-        # ------------------------------------------
-
-        elif (
-            line.startswith("store:") and line.endswith(";")
-        ) or (
-            line.startswith("store;") and line.endswith(":")
-        ):
-
-            raw_value = line[6:-1]
-
-            target_key = last_var if last_var else "default"
-
-            variables[target_key] = parse_value(raw_value)
-
+            variables[target] = parse_value(raw_value)
+            last_value = variables[target]
             save_vault()
 
-            i += 1
+            index += 1
+            continue
 
-        # ------------------------------------------
-        # User input
-        # ------------------------------------------
-
-        elif line.startswith("input.text="):
-
+        # Input.
+        if line.startswith("input.text="):
             target = line[len("input.text="):]
+            get_input(target)
 
-            if target.startswith("*") and target.endswith("*"):
+            index += 1
+            continue
 
-                prompt = target[1:-1].strip()
+        # Store submitted input.
+        if line == "store=info-user-gave;":
+            target = last_var if last_var is not None else "info-user-gave"
 
-                if prompt.startswith("(") and prompt.endswith(")"):
-                    prompt = prompt[1:-1]
+            variables[target] = parse_value(last_input)
+            last_value = variables[target]
+            save_vault()
 
-                last_input = input(f"{prompt}: ")
+            index += 1
+            continue
 
+        # Save memory.
+        if line.startswith("keep/in/memory#"):
+            memory_key = normalize_memory_key(
+                line[len("keep/in/memory#"):].strip()
+            )
+
+            if not memory_key:
+                print("[Error: Memory identifier is missing]")
             else:
-                print("[Error: Invalid input syntax]")
+                memories[memory_key] = parse_value(last_input)
+                save_vault()
 
-            i += 1
+            index += 1
+            continue
 
-        # ------------------------------------------
-        # Capture submitted input
-        # ------------------------------------------
+        # Update memory.
+        if line.startswith("keep/updated/memory#"):
+            memory_key = normalize_memory_key(
+                line[len("keep/updated/memory#"):].strip()
+            )
 
-        elif line == "store=info-user-gave;":
+            if not memory_key:
+                print("[Error: Memory identifier is missing]")
+                index += 1
+                continue
 
-            target_key = last_var if last_var else "info-user-gave"
-
-            variables[target_key] = parse_value(last_input)
-
-            save_vault()
-
-            i += 1
-
-        # ------------------------------------------
-        # Save memory
-        # ------------------------------------------
-
-        elif line.startswith("keep/in/memory#"):
-
-            memory_key = line.split("#", 1)[1].strip()
-
-            memories[memory_key] = parse_value(last_input)
-
-            save_vault()
-
-            i += 1
-
-        # ------------------------------------------
-        # Update memory
-        # ------------------------------------------
-
-        elif line.startswith("keep/updated/memory#"):
-
-            memory_key = line.split("#", 1)[1].strip()
+            if memory_key not in memories:
+                print(f"[Error: Memory '{memory_key}' not found]")
+                index += 1
+                continue
 
             new_value = parse_value(last_input)
 
-            if memory_key in memories:
+            archive_key = memory_key.replace("id{", "id#{", 1)
 
-                archive_key = memory_key.replace(
-                    "id{", "id#{", 1
-                )
-
-                erased_memories[archive_key] = memories[memory_key]
-
+            erased_memories[archive_key] = memories[memory_key]
             memories[memory_key] = new_value
-
             updated_memories[memory_key] = new_value
 
             save_vault()
 
-            i += 1
+            index += 1
+            continue
 
-        # ------------------------------------------
-        # Erase memory
-        # ------------------------------------------
+        # Erase memory.
+        if line == "erase:":
+            if index + 1 >= len(lines):
+                print("[Error: Memory identifier is missing]")
+                break
 
-        elif line == "erase:":
-
-            if i + 1 < len(lines):
-
-                raw_target = lines[i + 1].strip()
-
-                clean_key = raw_target.replace("#", "", 1)
-
-                if clean_key in memories:
-
-                    erased_memories[raw_target] = memories.pop(clean_key)
-
-                    save_vault()
-
-                else:
-                    print(f"[Error: Memory '{clean_key}' not found]")
-
-            i += 2
-
-        # ------------------------------------------
-        # Recall memory
-        # ------------------------------------------
-
-        elif line.startswith("apply(memory#") and line.endswith(");"):
-
-            memory_key = line[len("apply(memory#"):-2].strip()
+            raw_target = lines[index + 1].strip()
+            memory_key = normalize_memory_key(raw_target)
 
             if memory_key in memories:
-
-                last_recalled = memories[memory_key]
-
-                last_input = str(last_recalled)
-
+                erased_memories[raw_target] = memories.pop(memory_key)
+                save_vault()
             else:
                 print(f"[Error: Memory '{memory_key}' not found]")
 
-            i += 1
+            index += 2
+            continue
 
-        # ------------------------------------------
-        # Conditional blocks
-        # ------------------------------------------
+        # Recall memory.
+        if line.startswith("apply(memory#") and line.endswith(");"):
+            reference = line[len("apply("):-2].strip()
+            memory_key = extract_memory_key(reference)
 
-        elif line.startswith("(If)") or line.startswith("(if)"):
+            if memory_key is None or memory_key not in memories:
+                print(f"[Error: Memory '{memory_key}' not found]")
+            else:
+                last_recalled = memories[memory_key]
+                last_input = str(last_recalled)
+                last_value = last_recalled
 
-            if i + 2 >= len(lines):
+            index += 1
+            continue
+
+        # Conditional blocks.
+        if line.startswith("(If)") or line.startswith("(if)"):
+            if index + 2 >= len(lines):
                 print("[Error: Incomplete conditional block]")
                 break
 
-            condition_line = lines[i + 1].strip()
-            then_line = lines[i + 2].strip()
+            condition_line = lines[index + 1].strip()
+            then_line = lines[index + 2].strip()
 
             passed = evaluate_condition(line, condition_line)
 
-            # Collect action lines following the then marker.
+            if not then_line.startswith("(then)"):
+                print("[Error: Missing (then) statement]")
+                index += 3
+                continue
 
-            action_lines = []
-
-            j = i + 3
-
-            while j < len(lines):
-
-                next_line = lines[j].strip()
-
-                if not next_line:
-                    break
-
-                if next_line.startswith(
-                    ("(If)", "(if)", "operation:<", "End-operation")
-                ):
-                    break
-
-                action_lines.append(next_line)
-
-                j += 1
-
-            if passed and (
-                then_line.startswith("(then)")
+            if "match" in line.lower() and not then_line.startswith(
+                "(then) match:"
             ):
-                run_lines(action_lines)
+                print("[Error: Positive match requires '(then) match:']")
+                index += 3
+                continue
 
-            i = j
+            actions, next_index = collect_conditional_actions(
+                lines, index + 3
+            )
 
-        # ------------------------------------------
-        # Standalone GT / LT
-        # ------------------------------------------
+            if passed:
+                run_lines(actions)
 
-        elif line.startswith("GT") or line.startswith("LT"):
+            index = next_index
+            continue
 
+        # Standalone GT / LT.
+        if line.startswith("GT") or line.startswith("LT"):
             print(eval_gt_lt(line))
+            index += 1
+            continue
 
-            i += 1
-
-        # ------------------------------------------
-        # Operations
-        # ------------------------------------------
-
-        elif line.startswith("operation:<"):
-
+        # Operations.
+        if line.startswith("operation:<") and line.endswith(">"):
             op_type = line[len("operation:<"):-1].strip()
 
-            block = []
+            block, next_index = collect_operation(lines, index)
 
-            i += 1
-
-            while i < len(lines) and lines[i].strip() != "End-operation":
-
-                block.append(lines[i].strip())
-
-                i += 1
-
-            if i >= len(lines):
-                print("[Error: Missing End-operation]")
+            if block is None:
                 break
 
-            # --------------------------------------
-            # Math operation
-            # --------------------------------------
+            run_operation(op_type, block)
+            index = next_index
+            continue
 
-            if op_type == "math":
+        # End-operation outside an operation.
+        if line == "End-operation":
+            print("[Error: End-operation without an open operation]")
+            index += 1
+            continue
 
-                for block_line in block:
-
-                    if block_line.startswith("calculation:"):
-
-                        raw_calc = block_line[len("calculation:"):].strip()
-
-                        result = calculate_expression(raw_calc)
-
-                        if result is not None:
-
-                            variables["math_result"] = result
-
-                            save_vault()
-
-                            print(result)
-
-            # --------------------------------------
-            # Repeat operation
-            # --------------------------------------
-
-            elif op_type == "repeat":
-
-                count = 1
-                body = []
-
-                for block_line in block:
-
-                    if (
-                        block_line.startswith("@intensity-")
-                        and block_line.endswith("-")
-                    ):
-
-                        intensity = block_line[len("@intensity-"):-1]
-
-                        try:
-                            count = int(intensity)
-
-                        except ValueError:
-                            print("[Error: Invalid repeat intensity]")
-                            count = 0
-
-                    else:
-                        body.append(block_line)
-
-                for _ in range(count):
-                    run_lines(body)
-
-            # --------------------------------------
-            # Forever operation
-            # --------------------------------------
-
-            elif op_type == "forever":
-
-                body = [
-                    block_line
-                    for block_line in block
-                    if block_line != "@intensity-forever-"
-                ]
-
-                while True:
-                    run_lines(body)
-
-            else:
-                print(f"[Error: Unknown operation: {op_type}]")
-
-            # Move past End-operation.
-
-            i += 1
-
-        # ------------------------------------------
-        # Unknown syntax
-        # ------------------------------------------
-
-        else:
-
-            print(f"[Error: Unknown MovaScript syntax: {line}]")
-
-            i += 1
+        # Unknown syntax.
+        print(f"[Error: Unknown MovaScript syntax: {line}]")
+        index += 1
 
 
 # --------------------------------------------------
-# 9. INTERPRETER ENTRY POINT
+# 12. INTERPRETER ENTRY POINT
 # --------------------------------------------------
 
 if __name__ == "__main__":
-
     target_file = sys.argv[1] if len(sys.argv) > 1 else CODE_FILE
 
     load_vault()
 
-    if os.path.exists(target_file):
-
-        try:
-
-            with open(target_file, "r", encoding="utf-8") as file:
-
-                run_lines(file.read().splitlines())
-
-        except KeyboardInterrupt:
-
-            print("\nMovaScript execution stopped.")
-
-            save_vault()
-
-    else:
-
+    if not os.path.exists(target_file):
         print(f"Create '{target_file}' to run your MovaScript code!")
+        sys.exit(1)
+
+    try:
+        with open(target_file, "r", encoding="utf-8") as file:
+            run_lines(file.read().splitlines())
+
+    except KeyboardInterrupt:
+        print("\nMovaScript execution stopped.")
+        save_vault()
+
+    except (OSError, UnicodeError) as error:
+        print(f"[Interpreter file error: {error}]")
+ 
