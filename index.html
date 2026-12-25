@@ -1,261 +1,725 @@
+
 <!DOCTYPE html>
 <html lang="en">
-  <head>
+<head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale= 1.0"> 
-    <meta name="description" content="A lightweight language made by Safaa Sherin to reduce use of complex databases and APIs. Beginner-Friendly Manual for Movascript."> 
-    <title> MovaScript – Safaa Sherin </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <style> 
-      body {
-            font-family: Comic Sans MS, sans-serif;
+    <meta name="description" content="Explore MovaScript, a lightweight, memory-first programming language created by Safaa Sherin. Read the beginner-friendly manual, learn its syntax, and download the Python interpreter.">
+
+    <meta name="author" content="Safaa Sherin">
+
+    <title>MovaScript – Safaa Sherin</title>
+
+    <style>
+        body {
+            font-family: "Comic Sans MS", sans-serif;
             background-color: black;
             margin: 40px;
             line-height: 1.6;
-        color:white;
-      }
-       .container {
+            color: white;
+        }
+
+        .container {
             background-color: deepskyblue;
             padding: 25px;
             border-radius: 15px;
-       }
-      h1 {
+        }
+
+        h1 {
             text-align: center;
-            color: black
-        font-style: italic;
+            color: black;
+            font-style: italic;
         }
 
         h2 {
             margin-top: 30px;
-          text-align: center;
-          font-style: italic;
+            text-align: center;
+            font-style: italic;
         }
-      h3 {
-        text-align:center;
-        color: black;
-        font-style: normal;
-      }
+
+        h3 {
+            text-align: center;
+            color: black;
+            font-style: normal;
+        }
 
         a {
             color: blue;
         }
-      main {
-        text-align:center;
-      }
-      
-.download-btn {
-  display: inline-block;
-  padding: 12px 24px;
-  background: #24292f;
-  color: white;
-  text-decoration: none;
-  border-radius: 8px;
-  font-weight: bold;
-  transition: 0.2s;
-}
 
-.download-btn:hover {
-  background: #444c56;
-}
-   p {
-     text-align:left;
-   }
-      
-      li { white-space: pre-wrap; 
-         }
-    
-      ol { white-space: normal; 
-         }
-      </style>
-      </head>
-      <body> 
-      <main class="container">
-      <h1> About MovaScript – Manual & Download </h1> 
-      <h2> How do I start using Movascript? </h2>
-      <p> To start using Movascript, please download the movascript.py file by clicking the button below, then add the file in your project folder: </p>
-      <a href="https://raw.githubusercontent.com/SafaaPirate/movascript.com/refs/heads/main/movascript.py" 
-      download="movascript.py"
-      class="download-btn"> Download Movascript.py? </a> 
-      <p> Note: Downloading this file does not automatically configure index.mova and mova.vault. To countinue with Movascript, kindly create index.mova and mova.vault files in your project folder
-      to proceed. </p> 
-      <h2> What is the purpose of Movascript? </h2> 
-      <p> This is a 'lightweight' language that can do arithmetic operations with variable values, erase memories, store erased memories, update memories, store updated 
-      memories, store variables, apply memories whenever needed (like remembering password and asking user to type the same password), along with loops, conditions, repeat code and so on,
-      without needing complex Databases or APIs. Though, Still this doesn't replace PostgreSQL,SQLite, Java and big API workarounds for huge E-commerce websites such as Amazon.
-      This is beginner-friendly, a memory first programming language. Here are some areas where you can use Movascript:</p> 
-      
-<h2> AI Use Cases for Movascript </h2> 
-<p> 
-      Long-term memory layer for chatbots. Store user facts, preferences, and conversation context as persistent memories that survive between chat sessions without needing a vector database.
-      <br>
-Safe "soft-forgetting" and memory auditing. When an AI bot updates a user's details or forgets outdated info, Movascript archives the old memory automatically so developers can inspect or restore past states.
-      <br>
-Rule-based AI guardrails and intent routing. Use if match and if not match to catch specific user commands, trigger exact responses, or block restricted prompts before calling an LLM.
-      <br> 
-Agent task loops and step counters. Combine operation repeat with numerical variables to limit how many times an AI agent retries a tool, track token or step budgets, and archive completed subtasks.
-      <br> 
+        main {
+            text-align: center;
+        }
 
-<h2> Web Development Use Cases for Movascript </h2>
+        p {
+            text-align: left;
+        }
 
-Zero-database backend for small web apps. Power simple blogs, guestbooks, polls, or personal dashboards by letting Movascript handle data storage and updates directly instead of configuring SQL or MongoDB.
-      <br> 
-Lightweight shopping carts and mini-stores. Track item quantities, calculate totals with arithmetic variables, and archive past orders without connecting a third-party checkout API.
-      <br>
-Browser game and quiz state management. Keep player scores, levels, and unlocked achievements in memory across page visits while archiving finished rounds.
-      <br> 
-Form submissions and undoable admin logs. Store contact form entries or content edits as memories, letting site owners update posts or archive deleted entries without losing history
-      <br> 
-      You can even use this when creating RPGs or Interactive stories too!
-      <br> 
-      Now the most important part.. HOW can you use these features? Let's explore!
-      <h2> Important: Movascript Features! </h2> 
-      <h3> 1. File Architecture & Dot Spacing Rules </h3> 
-      <ol>
-      <li> <dfn> Source Code File (index.mova):</dfn> Executable MovaScript scripts use the .mova file extension. </li>
-         <li> <dfn> Permanent Storage File (mova.vault): </dfn> A separate vault file used for permanent memory storage across sessions.</li> 
-   <li> <dfn> Strict Dot Spacing: </dfn> Periods (.) never have spaces after them anywhere in MovaScript syntax or filenames (display.text=, input.text=, index.mova, mova.vault). </li> 
-      </ol> 
-      <h3>2. Notes & Comments</h3>
-<ol>
-<li><dfn>Comment Syntax:</dfn> Notes are enclosed on both sides by single pipe characters (|...|):
-|note|</li>
-</ol>
+        .download-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #24292f;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
 
-<h3>3. Output & Displaying Variables</h3>
-<ol>
-<li><dfn>Plain Text Output:</dfn> Uses display.text= with literal strings enclosed in asterisks (*...*):
-display.text=*hi*</li>
-<li><dfn>Displaying Variables (with or without Custom ID):</dfn> Encloses the variable in parentheses (variable) and optionally appends #id{...} to target a specific ID:
-display.text=(variable)
-display.text=(variable)#id{score45}</li>
-</ol>
+        .download-btn:hover {
+            background: #444c56;
+        }
 
-<h3>4. Variables & Sequential Pointer Mechanics</h3>
-<ol>
-<li><dfn>Two-Step Declaration & Assignment:</dfn> Splits variable creation and value assignment into two sequential lines separated by semicolons (;) and closed with colons (:):
-store-variable;score:
-store-value;20:</li>
-<li><dfn>Interpreter last_variable Pointer:</dfn> When the Python interpreter reads store-variable;score:, it caches last_variable = "score". When the very next line hits store-value;20:, it automatically saves 20 into memory[last_variable].</li>
-<li><dfn>Earlier Shorthand Assignment:</dfn> A single-line shorthand alternative without naming a variable first:
-store:20;</li>
-</ol>
+        li {
+            white-space: pre-wrap;
+            text-align: left;
+        }
 
-<h3>5. User Input & Capturing Data</h3>
-<ol>
-<li><dfn>Input Bar & Placeholder Prompt:</dfn> Renders an input field with placeholder text wrapped in asterisks (*...*):
-input.text=*...*
-input.text=*(enter info here)*</li>
-<li><dfn>Storing User Input:</dfn> Captures and stores whatever information the user submits:
-store=info-user-gave;</li>
-</ol>
+        ol {
+            white-space: normal;
+        }
 
-<h3>6. Saving & Recalling Active Memory</h3>
-<ol>
-<li><dfn>Saving to Memory:</dfn> Uses the keep/in/memory# path prefix with an optional &lt;memoryname&gt; and id{&lt;Id&gt;} suffix:
-keep/in/memory#&lt;memoryname&gt;id{&lt;id&gt;}
-Exact examples from your notes:
-keep/in/memory#thisismemorynameid{type id here}
-keep/in/memory#id{q234}</li>
-<li><dfn>Recalling / Applying Saved Memory:</dfn> Retrieves and applies a stored memory item by name and ID:
-apply(memory#&lt;memoryname&gt;id{&lt;id&gt;});</li>
-</ol>
+        pre {
+            background: #101820;
+            color: white;
+            padding: 14px;
+            border-radius: 8px;
+            overflow-x: auto;
+            text-align: left;
+            white-space: pre;
+        }
 
-<h3>7. Erasing & Updating Memory (3-Step Lifecycle)</h3>
-<ol>
-<li><dfn>Erasing Memory:</dfn> Deletes a specific memory entry from active memory (note that # is placed after id and before {id} here):
-erase:
-memorynameid#{id}</li>
-<li><dfn>Updating Memory:</dfn> Uses keep/updated/memory#memorynameid{...} (e.g., when updating a password), which executes a strict three-step lifecycle:<ol>
-<li>Erases the previous memory entry.</li>
-<li>Creates the newly updated memory entry.</li>
-<li>Automatically stores the update in the permanent vault (mova.vault).</li>
-</ol>
-keep/updated/memory#memorynameid{...}</li>
-</ol>
+        code {
+            font-family: monospace;
+        }
 
-<h3>8. Permanent Storage (mova.vault) & Vault Archiving</h3>
-<ol>
-<li><dfn>Vault Client Block:</dfn> Connects active variables and memory entries directly to mova.vault:
-vault-memory-client:
+        @media (max-width: 600px) {
+            body {
+                margin: 12px;
+            }
+
+            .container {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="container">
+
+    <h1>About MovaScript – Manual &amp; Download</h1>
+
+    <h2>How Do I Start Using MovaScript?</h2>
+
+    <p>
+        To start using MovaScript, download the movascript.py
+        interpreter by clicking the button below. Place the
+        downloaded file in your project folder.
+    </p>
+
+    <a
+        href="https://raw.githubusercontent.com/SafaaPirate/movascript.com/refs/heads/main/movascript.py"
+        download="movascript.py"
+        class="download-btn">
+        Download MovaScript.py
+    </a>
+
+    <p>
+        <strong>Note:</strong> Downloading the interpreter does not
+        automatically create your source code or vault files.
+        Create an <code>index.mova</code> source file in your
+        project folder. The interpreter creates
+        <code>mova.vault</code> when it first saves data.
+    </p>
+
+    <h2>What Is the Purpose of MovaScript?</h2>
+
+    <p>
+        MovaScript is a lightweight, memory-first programming
+        language created by Safaa Sherin. It supports arithmetic
+        operations, variable storage, memory creation, memory
+        updates, memory erasure, memory archiving, conditional
+        statements, user input, and loops.
+    </p>
+
+    <p>
+        Its Python interpreter uses a local text-based vault
+        (<code>mova.vault</code>) to preserve variables and memories
+        between executions. It is designed for beginner-friendly
+        scripting and small local projects.
+    </p>
+
+    <p>
+        MovaScript does not replace production databases such as
+        PostgreSQL or SQLite, nor does it replace full backend
+        frameworks and API integrations for large applications.
+        It is a lightweight alternative for simpler experiments
+        and projects.
+    </p>
+
+    <h2>AI Use Cases for MovaScript</h2>
+
+    <p>
+        <strong>Long-term memory experiments:</strong>
+        Store simple user facts, preferences, and conversation
+        context in a local persistent file.
+        <br><br>
+
+        <strong>Memory auditing:</strong>
+        Archive previous memory values when information is updated
+        or erased, allowing developers to inspect previous entries.
+        <br><br>
+
+        <strong>Rule-based conditions:</strong>
+        Use conditional statements and memory matching to test
+        inputs and trigger predefined responses.
+        <br><br>
+
+        <strong>Agent task loops:</strong>
+        Experiment with repeat operations and counters in
+        small local automation scripts.
+    </p>
+
+    <h2>Web Development Use Cases for MovaScript</h2>
+
+    <p>
+        <strong>Small local applications:</strong>
+        Experiment with simple data storage for personal tools,
+        prototypes, and dashboards.
+        <br><br>
+
+        <strong>Shopping-cart experiments:</strong>
+        Test item quantities and arithmetic calculations using
+        variables in a local prototype.
+        <br><br>
+
+        <strong>Browser game logic experiments:</strong>
+        Prototype scores, levels, and game conditions.
+        Persistent storage would require an appropriate
+        connection between the web application and interpreter.
+        <br><br>
+
+        <strong>Form-processing prototypes:</strong>
+        Experiment with capturing user input and maintaining
+        local records.
+        <br><br>
+
+        You can also experiment with MovaScript when designing
+        RPG concepts and interactive stories.
+    </p>
+
+    <p>
+        Now, how can you use these features?
+        Let's explore the syntax!
+    </p>
+
+    <h2>Important: MovaScript Features!</h2>
+
+    <h3>1. File Architecture &amp; Dot Spacing Rules</h3>
+
+    <ol>
+        <li>
+            <dfn>Source Code File (index.mova):</dfn>
+            Executable MovaScript scripts use the
+            <code>.mova</code> file extension. The default
+            source filename is <code>index.mova</code>.
+        </li>
+
+        <li>
+            <dfn>Permanent Storage File (mova.vault):</dfn>
+            A separate text-based vault file used to preserve
+            variables and memory entries across executions.
+            The interpreter creates it when data is saved.
+        </li>
+
+        <li>
+            <dfn>Strict Dot Spacing:</dfn>
+            MovaScript property syntax does not allow spaces
+            between the property components.
+
+            <pre><code>display.text=
+input.text=</code></pre>
+
+            Filenames also use their exact extensions:
+
+            <pre><code>index.mova
+mova.vault</code></pre>
+        </li>
+    </ol>
+
+    <h3>2. Notes &amp; Comments</h3>
+
+    <ol>
+        <li>
+            <dfn>Comment Syntax:</dfn>
+            Notes are enclosed on both sides by single pipe
+            characters.
+
+            <pre><code>|note|</code></pre>
+
+            The interpreter skips lines enclosed in pipe
+            characters.
+        </li>
+    </ol>
+
+    <h3>3. Output &amp; Displaying Variables</h3>
+
+    <ol>
+        <li>
+            <dfn>Plain Text Output:</dfn>
+            Uses <code>display.text=</code> with literal
+            strings enclosed in asterisks.
+
+            <pre><code>display.text=*hi*</code></pre>
+        </li>
+
+        <li>
+            <dfn>Displaying Variables:</dfn>
+            Encloses the variable reference in parentheses.
+
+            <pre><code>display.text=(score)</code></pre>
+
+            A variable can also be referenced using its
+            ID-containing key.
+
+            <pre><code>display.text=(score#id{score45})</code></pre>
+        </li>
+    </ol>
+
+    <h3>4. Variables &amp; Sequential Pointer Mechanics</h3>
+
+    <ol>
+        <li>
+            <dfn>Two-Step Declaration &amp; Assignment:</dfn>
+            Splits variable declaration and value assignment
+            into two sequential lines.
+
+            <pre><code>store-variable;score:
+store-value;20:</code></pre>
+        </li>
+
+        <li>
+            <dfn>Interpreter Last Variable Pointer:</dfn>
+            When the interpreter reads
+            <code>store-variable;score:</code>, it remembers
+            the variable name in its <code>last_var</code>
+            pointer. The following
+            <code>store-value;20:</code> assigns the value
+            to that variable.
+        </li>
+
+        <li>
+            <dfn>Shorthand Assignment:</dfn>
+            A single-line alternative for storing a value.
+
+            <pre><code>store:20;</code></pre>
+
+            If a variable was previously declared, the
+            shorthand stores the value in that variable.
+            Otherwise, it uses the default variable key.
+        </li>
+    </ol>
+
+    <h3>5. User Input &amp; Capturing Data</h3>
+
+    <ol>
+        <li>
+            <dfn>Input Prompt:</dfn>
+            Uses <code>input.text=</code> with asterisks
+            surrounding the prompt.
+
+            <pre><code>input.text=*...*
+input.text=*(enter info here)*</code></pre>
+        </li>
+
+        <li>
+            <dfn>Storing User Input:</dfn>
+            The interpreter captures submitted input in
+            <code>last_input</code>.
+
+            <pre><code>store=info-user-gave;</code></pre>
+
+            This command saves the captured input as a
+            variable. If a variable was previously declared,
+            it stores the input under that variable.
+            Otherwise, it uses the
+            <code>info-user-gave</code> key.
+        </li>
+    </ol>
+
+    <h3>6. Saving &amp; Recalling Active Memory</h3>
+
+    <ol>
+        <li>
+            <dfn>Saving to Memory:</dfn>
+            Uses the <code>keep/in/memory#</code> prefix
+            followed by a memory name and ID.
+
+            <pre><code>keep/in/memory#thisismemorynameid{q234}</code></pre>
+
+            Another example:
+
+            <pre><code>keep/in/memory#id{q234}</code></pre>
+
+            The interpreter saves the current input value
+            under the specified memory key.
+        </li>
+
+        <li>
+            <dfn>Recalling / Applying Saved Memory:</dfn>
+            Retrieves an existing memory entry using
+            <code>apply()</code>.
+
+            <pre><code>apply(memory#thisismemorynameid{q234});</code></pre>
+
+            The retrieved value becomes the interpreter's
+            current recalled input value.
+        </li>
+    </ol>
+
+    <h3>7. Erasing &amp; Updating Memory</h3>
+
+    <ol>
+        <li>
+            <dfn>Erasing Memory:</dfn>
+            Uses a two-line structure to erase a specific
+            active memory entry.
+
+            <pre><code>erase:
+thisismemorynameid#{q234}</code></pre>
+
+            The erased entry is archived in the vault.
+        </li>
+
+        <li>
+            <dfn>Updating Memory:</dfn>
+            Uses <code>keep/updated/memory#</code> to
+            replace an existing memory value.
+
+            <pre><code>keep/updated/memory#thisismemorynameid{q234}</code></pre>
+
+            The interpreter performs the following actions:
+
+            <ol>
+                <li>Archives the previous value.</li>
+                <li>Replaces the active memory with the new input.</li>
+                <li>Records the updated entry in the vault.</li>
+            </ol>
+
+            The current interpreter performs these actions
+            automatically when the update command executes.
+        </li>
+    </ol>
+
+    <h3>8. Permanent Storage (mova.vault) &amp; Vault Archiving</h3>
+
+    <ol>
+        <li>
+            <dfn>Vault Structure:</dfn>
+            The interpreter maintains separate sections for
+            variables, active memories, erased memories,
+            and updated memories.
+
+            <pre><code>vault-memory-client:
 variable=
-variable#id{q234}
+variable#score=20
 memory=
-memory#&lt;memoryname&gt;id{lol}</li>
-<li><dfn>Archiving Erased Memory (:=):</dfn> Saves deleted memory entries into the vault for safekeeping using the := operator:
+memory#thisismemorynameid{q234}=hello
 erased memory:=
-memorynameid#{id}</li>
-<li><dfn>Archiving Updated Memory (=):</dfn> Routes updated memory entries into the vault using the = operator:
-updated-memory=
-keep/updated/memory#memorynameid{id}</li>
-</ol>
+updated-memory=</code></pre>
 
-<h3>9. Conditionals ((If): / (then)) & Exact Value Checks</h3>
-<ol>
-<li><dfn>Casing & Colon Rules:</dfn><ol>
-<li>Variable checks use capital I with a colon: (If):</li>
-<li>Input checks use lowercase i with a colon: (if):</li>
-<li>Standard outcome headers omit the colon: (then)</li>
-</ol></li>
-<li><dfn>Exact Variable Value Check:</dfn> Quotes the variable name and wraps the target value in curly braces {...}:
-(If):
+            These entries illustrate the vault structure.
+            The interpreter generates and manages the file
+            automatically.
+        </li>
+
+        <li>
+            <dfn>Archiving Erased Memory:</dfn>
+            The <code>erased memory:=</code> section stores
+            entries removed from active memory.
+        </li>
+
+        <li>
+            <dfn>Archiving Updated Memory:</dfn>
+            The <code>updated-memory=</code> section stores
+            records of updated memory entries.
+        </li>
+
+        <li>
+            <dfn>Storage Limitation:</dfn>
+            The vault is a plain-text file, not an encrypted
+            database. Do not use it to store real passwords
+            or sensitive information.
+        </li>
+    </ol>
+
+    <h3>9. Conditionals ((If): / (if): / (then))</h3>
+
+    <ol>
+        <li>
+            <dfn>Casing &amp; Colon Rules:</dfn>
+
+            <ol>
+                <li>Variable checks use capital I:
+                    <code>(If):</code></li>
+                <li>Input checks use lowercase i:
+                    <code>(if):</code></li>
+                <li>Standard outcome headers use:
+                    <code>(then)</code></li>
+            </ol>
+        </li>
+
+        <li>
+            <dfn>Exact Variable Value Check:</dfn>
+            Compares a named variable with an expected value.
+
+            <pre><code>(If):
 "score"={100}
 (then)
-display.text=*hi*
-(Also shown in your notes with lowercase "score"={20}.)</li>
-</ol>
+display.text=*hi*</code></pre>
 
-<h3>10. Memory Matching (not-match vs. match)</h3>
-<ol>
-<li><dfn>Negative Memory Match (not-match):</dfn> Checks if user input does not match a saved memory entry:
-input.text=*(enter password)*
+            If the variable's value matches 100,
+            the action is executed.
+        </li>
+    </ol>
+
+    <h3>10. Memory Matching (not-match vs. match)</h3>
+
+    <ol>
+        <li>
+            <dfn>Negative Memory Match:</dfn>
+            Checks whether the latest input differs from
+            the referenced saved memory.
+
+            <pre><code>input.text=*(enter password)*
 (if):
-input="not-match-memory#&lt;memoryname&gt;id{q234}"
+input="not-match-memory#thisismemorynameid{q234}"
 (then)
-display.text=*invalid*</li>
-<li><dfn>Positive Memory Match (match):</dfn> Removes not- from the check to verify an exact match. Can be combined with both (If) and (then) headers (note that both take a trailing colon here):
+display.text=*invalid*</code></pre>
+
+            If the values do not match, the action runs.
+        </li>
+
+        <li>
+            <dfn>Positive Memory Match:</dfn>
+            Checks whether the latest input matches the
+            referenced memory.
+
+            <pre><code>input.text=*(enter password)*
 (If) match:
-..
-(then) match:</li>
-</ol>
+memory#thisismemorynameid{q234}
+(then) match:
+display.text=*correct*</code></pre>
 
-<h3>11. Greater Than (GT) & Less Than (LT) Comparisons</h3>
-<ol>
-<li><dfn>No-Space Comparison Syntax:</dfn> GT (greater than) and LT (less than) attach directly—with no spaces—to three possible target types:<ol>
-<li><dfn>Raw numbers:</dfn> GT10 / LT10</li>
-<li><dfn>Variable values:</dfn> GTvariable#id{..}value / LTvariable#id{..}value</li>
-<li><dfn>Direct IDs:</dfn> GTid{..} / LTid{..}</li>
-</ol></li>
-<li><dfn>Using GT / LT in Conditionals:</dfn>
-(If):
-GT
-(Identical logic and feature structure applies to LT.)</li>
-</ol>
+            The <code>..</code> notation in the original
+            syntax description represents a placeholder.
+            It must be replaced with an actual memory
+            reference before execution. It is not executable
+            MovaScript syntax.
+        </li>
+    </ol>
 
-<h3>12. Operations (operation:&lt;...&gt;: Math & Loops)</h3>
-<ol>
-<li>All operation blocks open with operation:&lt;type&gt; and close with end-operation.</li>
-<li><dfn>Math Operations (add=, sub=, mul=, div=):</dfn> Uses calculation: with square brackets `` and & separating the two operands:
-operation:&lt;math&gt;
-calculation: [add=variable#id{score45} & variable#id{score34}]
-end-operation
-(Supports add=, sub=, mul=, and div= using the exact same structure.)</li>
-<li><dfn>Loop Operations (repeat or forever):</dfn> Controls repetition via @intensity-&lt;count&gt;- for fixed loops, or runs indefinitely using forever (operation:&lt;forever&gt; / @intensity-forever-):
-operation:&lt;repeat&gt;
+    <h3>11. Greater Than (GT) &amp; Less Than (LT) Comparisons</h3>
+
+    <ol>
+        <li>
+            <dfn>No-Space Comparison Syntax:</dfn>
+            GT means greater than, and LT means less than.
+            Both attach directly to their target.
+
+            <ol>
+                <li>
+                    <dfn>Raw Numbers:</dfn>
+
+                    <pre><code>GT10
+LT10</code></pre>
+                </li>
+
+                <li>
+                    <dfn>Variable References:</dfn>
+
+                    <pre><code>GTvariable#id{score45}
+LTvariable#id{score45}</code></pre>
+                </li>
+
+                <li>
+                    <dfn>Direct IDs:</dfn>
+
+                    <pre><code>GTid{score45}
+LTid{score45}</code></pre>
+                </li>
+            </ol>
+
+            The <code>..</code> notation in an ID example
+            is a placeholder for an actual ID.
+        </li>
+
+        <li>
+            <dfn>Using GT / LT in Conditionals:</dfn>
+
+            <pre><code>(If):
+GT10
+(then)
+display.text=*greater*</code></pre>
+
+            The interpreter compares the current numeric
+            input or current variable value with the
+            specified target.
+        </li>
+
+        <li>
+            <dfn>Standalone Comparisons:</dfn>
+            GT and LT can also be evaluated independently
+            outside conditional blocks. The interpreter
+            prints the resulting Boolean value.
+        </li>
+    </ol>
+
+    <h3>12. Operations (operation:&lt;...&gt;)</h3>
+
+    <ol>
+        <li>
+            <dfn>Operation Block Structure:</dfn>
+            Operations begin with
+            <code>operation:&lt;type&gt;</code> and end
+            with the exact closing keyword
+            <code>End-operation</code>.
+
+            <pre><code>operation:&lt;type&gt;
+...
+End-operation</code></pre>
+
+            Capitalization matters.
+        </li>
+
+        <li>
+            <dfn>Math Operations:</dfn>
+            Supports addition, subtraction,
+            multiplication, and division.
+
+            <pre><code>operation:&lt;math&gt;
+calculation: [add=variable#id{score45} &amp; variable#id{score34}]
+End-operation</code></pre>
+
+            Available operators:
+
+            <pre><code>add=
+sub=
+mul=
+div=</code></pre>
+
+            The calculation result is saved under
+            <code>math_result</code> and printed.
+        </li>
+
+        <li>
+            <dfn>Repeat Operation:</dfn>
+            Repeats a block a specified number of times.
+
+            <pre><code>operation:&lt;repeat&gt;
 @intensity-10-
-display.text=*...*
-end-operation</li>
-</ol>
+display.text=*hello*
+End-operation</code></pre>
 
-<h3>Additional Syntax & Sequencing Nuances</h3>
-<ol>
-<li><dfn>GT & LT in Both (If) and (then) Blocks:</dfn> GT and LT are not restricted to (If): conditions—they can also be combined directly inside (then) action blocks.</li>
-<li><dfn>Sequential Pairing for Updates (keep/updated/... → updated-memory=):</dfn> Updating memory operates as a two-part sequence—first running keep/updated/memory#memorynameid{...} to erase the old entry and create the new one, and immediately afterward running updated-memory= to store the updated entry in mova.vault (mirroring how erase: is paired with erased memory:=).</li>
-<li><dfn>Hyphen & Placeholder Dot Nuances:</dfn><ol>
-<li>Negative matching uses hyphens around not-match- (input="not-match-memory#&lt;memoryname&gt;id{q234}"), whereas positive matching drops both not- and the hyphen ((If) match: / (then) match:).</li>
-<li>Two-dot .. placeholders appear inside match blocks and variable ID comparisons (GTvariable#id{..}value), while three-dot ... placeholders appear in text, loop, and update templates (display.text=*...*, keep/updated/memory#memorynameid{...}).</li>
-</ol></li>
-</ol>
-      
-      
-      
-      
+            The number after
+            <code>@intensity-</code> determines
+            the repetition count.
+        </li>
+
+        <li>
+            <dfn>Forever Operation:</dfn>
+            Repeats a block indefinitely.
+
+            <pre><code>operation:&lt;forever&gt;
+@intensity-forever-
+display.text=*hello*
+End-operation</code></pre>
+
+            Execution continues until the program is
+            interrupted.
+        </li>
+    </ol>
+
+    <h3>13. Additional Syntax &amp; Sequencing Nuances</h3>
+
+    <ol>
+        <li>
+            <dfn>GT &amp; LT in Conditional and Action Blocks:</dfn>
+            Comparisons can be used in conditional checks.
+            Standalone comparisons can also be executed
+            independently.
+        </li>
+
+        <li>
+            <dfn>Memory Update Sequencing:</dfn>
+            The interpreter automatically archives the
+            previous value and saves the replacement when
+            <code>keep/updated/memory#</code> executes.
+            A separate executable <code>updated-memory=</code>
+            command is not required by this interpreter.
+        </li>
+
+        <li>
+            <dfn>Erasure Sequencing:</dfn>
+            The <code>erase:</code> command is followed
+            by the memory key on the next line. The
+            interpreter archives the removed value.
+        </li>
+
+        <li>
+            <dfn>Hyphen Rules:</dfn>
+            Negative matching uses
+            <code>not-match-memory#</code>.
+            Positive matching uses the separate
+            <code>(If) match:</code> and
+            <code>(then) match:</code> headers.
+        </li>
+
+        <li>
+            <dfn>Placeholder Rules:</dfn>
+
+            <ol>
+                <li>
+                    Two dots (<code>..</code>) represent
+                    placeholders in memory matching and
+                    ID examples. Replace them with actual
+                    references.
+                </li>
+
+                <li>
+                    Three dots (<code>...</code>) represent
+                    illustrative content in examples such as
+                    text output and update templates.
+                </li>
+            </ol>
+        </li>
+
+        <li>
+            <dfn>Interpreter Execution:</dfn>
+            Run the Python interpreter from your project
+            folder. By default, it looks for
+            <code>index.mova</code>.
+
+            <pre><code>python movascript.py</code></pre>
+
+            You can also specify another MovaScript file:
+
+            <pre><code>python movascript.py another-file.mova</code></pre>
+        </li>
+    </ol>
+
+    <h2>Created by Safaa Sherin</h2>
+
+    <p>
+        MovaScript is an independently designed programming
+        language with custom syntax and a Python-based
+        interpreter.
+    </p>
+
+</main>
+
+</body> 
+</html>
