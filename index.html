@@ -61,6 +61,12 @@
      text-align:left;
    }
       
+      li { white-space: pre-wrap; 
+         }
+    
+      ol { white-space: normal; 
+         }
+      </style>
       </head>
       <body> 
       <main class="container">
@@ -109,7 +115,146 @@ Form submissions and undoable admin logs. Store contact form entries or content 
          <li> <dfn> Permanent Storage File (mova.vault): </dfn> A separate vault file used for permanent memory storage across sessions.</li> 
    <li> <dfn> Strict Dot Spacing: </dfn> Periods (.) never have spaces after them anywhere in MovaScript syntax or filenames (display.text=, input.text=, index.mova, mova.vault). </li> 
       </ol> 
-      
+      <h3>2. Notes & Comments</h3>
+<ol>
+<li><dfn>Comment Syntax:</dfn> Notes are enclosed on both sides by single pipe characters (|...|):
+|note|</li>
+</ol>
+
+<h3>3. Output & Displaying Variables</h3>
+<ol>
+<li><dfn>Plain Text Output:</dfn> Uses display.text= with literal strings enclosed in asterisks (*...*):
+display.text=*hi*</li>
+<li><dfn>Displaying Variables (with or without Custom ID):</dfn> Encloses the variable in parentheses (variable) and optionally appends #id{...} to target a specific ID:
+display.text=(variable)
+display.text=(variable)#id{score45}</li>
+</ol>
+
+<h3>4. Variables & Sequential Pointer Mechanics</h3>
+<ol>
+<li><dfn>Two-Step Declaration & Assignment:</dfn> Splits variable creation and value assignment into two sequential lines separated by semicolons (;) and closed with colons (:):
+store-variable;score:
+store-value;20:</li>
+<li><dfn>Interpreter last_variable Pointer:</dfn> When the Python interpreter reads store-variable;score:, it caches last_variable = "score". When the very next line hits store-value;20:, it automatically saves 20 into memory[last_variable].</li>
+<li><dfn>Earlier Shorthand Assignment:</dfn> A single-line shorthand alternative without naming a variable first:
+store:20;</li>
+</ol>
+
+<h3>5. User Input & Capturing Data</h3>
+<ol>
+<li><dfn>Input Bar & Placeholder Prompt:</dfn> Renders an input field with placeholder text wrapped in asterisks (*...*):
+input.text=*...*
+input.text=*(enter info here)*</li>
+<li><dfn>Storing User Input:</dfn> Captures and stores whatever information the user submits:
+store=info-user-gave;</li>
+</ol>
+
+<h3>6. Saving & Recalling Active Memory</h3>
+<ol>
+<li><dfn>Saving to Memory:</dfn> Uses the keep/in/memory# path prefix with an optional &lt;memoryname&gt; and id{&lt;Id&gt;} suffix:
+keep/in/memory#&lt;memoryname&gt;id{&lt;id&gt;}
+Exact examples from your notes:
+keep/in/memory#thisismemorynameid{type id here}
+keep/in/memory#id{q234}</li>
+<li><dfn>Recalling / Applying Saved Memory:</dfn> Retrieves and applies a stored memory item by name and ID:
+apply(memory#&lt;memoryname&gt;id{&lt;id&gt;});</li>
+</ol>
+
+<h3>7. Erasing & Updating Memory (3-Step Lifecycle)</h3>
+<ol>
+<li><dfn>Erasing Memory:</dfn> Deletes a specific memory entry from active memory (note that # is placed after id and before {id} here):
+erase:
+memorynameid#{id}</li>
+<li><dfn>Updating Memory:</dfn> Uses keep/updated/memory#memorynameid{...} (e.g., when updating a password), which executes a strict three-step lifecycle:<ol>
+<li>Erases the previous memory entry.</li>
+<li>Creates the newly updated memory entry.</li>
+<li>Automatically stores the update in the permanent vault (mova.vault).</li>
+</ol>
+keep/updated/memory#memorynameid{...}</li>
+</ol>
+
+<h3>8. Permanent Storage (mova.vault) & Vault Archiving</h3>
+<ol>
+<li><dfn>Vault Client Block:</dfn> Connects active variables and memory entries directly to mova.vault:
+vault-memory-client:
+variable=
+variable#id{q234}
+memory=
+memory#&lt;memoryname&gt;id{lol}</li>
+<li><dfn>Archiving Erased Memory (:=):</dfn> Saves deleted memory entries into the vault for safekeeping using the := operator:
+erased memory:=
+memorynameid#{id}</li>
+<li><dfn>Archiving Updated Memory (=):</dfn> Routes updated memory entries into the vault using the = operator:
+updated-memory=
+keep/updated/memory#memorynameid{id}</li>
+</ol>
+
+<h3>9. Conditionals ((If): / (then)) & Exact Value Checks</h3>
+<ol>
+<li><dfn>Casing & Colon Rules:</dfn><ol>
+<li>Variable checks use capital I with a colon: (If):</li>
+<li>Input checks use lowercase i with a colon: (if):</li>
+<li>Standard outcome headers omit the colon: (then)</li>
+</ol></li>
+<li><dfn>Exact Variable Value Check:</dfn> Quotes the variable name and wraps the target value in curly braces {...}:
+(If):
+"score"={100}
+(then)
+display.text=*hi*
+(Also shown in your notes with lowercase "score"={20}.)</li>
+</ol>
+
+<h3>10. Memory Matching (not-match vs. match)</h3>
+<ol>
+<li><dfn>Negative Memory Match (not-match):</dfn> Checks if user input does not match a saved memory entry:
+input.text=*(enter password)*
+(if):
+input="not-match-memory#&lt;memoryname&gt;id{q234}"
+(then)
+display.text=*invalid*</li>
+<li><dfn>Positive Memory Match (match):</dfn> Removes not- from the check to verify an exact match. Can be combined with both (If) and (then) headers (note that both take a trailing colon here):
+(If) match:
+..
+(then) match:</li>
+</ol>
+
+<h3>11. Greater Than (GT) & Less Than (LT) Comparisons</h3>
+<ol>
+<li><dfn>No-Space Comparison Syntax:</dfn> GT (greater than) and LT (less than) attach directly—with no spaces—to three possible target types:<ol>
+<li><dfn>Raw numbers:</dfn> GT10 / LT10</li>
+<li><dfn>Variable values:</dfn> GTvariable#id{..}value / LTvariable#id{..}value</li>
+<li><dfn>Direct IDs:</dfn> GTid{..} / LTid{..}</li>
+</ol></li>
+<li><dfn>Using GT / LT in Conditionals:</dfn>
+(If):
+GT
+(Identical logic and feature structure applies to LT.)</li>
+</ol>
+
+<h3>12. Operations (operation:&lt;...&gt;: Math & Loops)</h3>
+<ol>
+<li>All operation blocks open with operation:&lt;type&gt; and close with end-operation.</li>
+<li><dfn>Math Operations (add=, sub=, mul=, div=):</dfn> Uses calculation: with square brackets `` and & separating the two operands:
+operation:&lt;math&gt;
+calculation: [add=variable#id{score45} & variable#id{score34}]
+end-operation
+(Supports add=, sub=, mul=, and div= using the exact same structure.)</li>
+<li><dfn>Loop Operations (repeat or forever):</dfn> Controls repetition via @intensity-&lt;count&gt;- for fixed loops, or runs indefinitely using forever (operation:&lt;forever&gt; / @intensity-forever-):
+operation:&lt;repeat&gt;
+@intensity-10-
+display.text=*...*
+end-operation</li>
+</ol>
+
+<h3>Additional Syntax & Sequencing Nuances</h3>
+<ol>
+<li><dfn>GT & LT in Both (If) and (then) Blocks:</dfn> GT and LT are not restricted to (If): conditions—they can also be combined directly inside (then) action blocks.</li>
+<li><dfn>Sequential Pairing for Updates (keep/updated/... → updated-memory=):</dfn> Updating memory operates as a two-part sequence—first running keep/updated/memory#memorynameid{...} to erase the old entry and create the new one, and immediately afterward running updated-memory= to store the updated entry in mova.vault (mirroring how erase: is paired with erased memory:=).</li>
+<li><dfn>Hyphen & Placeholder Dot Nuances:</dfn><ol>
+<li>Negative matching uses hyphens around not-match- (input="not-match-memory#&lt;memoryname&gt;id{q234}"), whereas positive matching drops both not- and the hyphen ((If) match: / (then) match:).</li>
+<li>Two-dot .. placeholders appear inside match blocks and variable ID comparisons (GTvariable#id{..}value), while three-dot ... placeholders appear in text, loop, and update templates (display.text=*...*, keep/updated/memory#memorynameid{...}).</li>
+</ol></li>
+</ol>
       
       
       
