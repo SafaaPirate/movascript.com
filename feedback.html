@@ -1,1 +1,100 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MovaScript | Feedback</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 30px 15px;
+      background: #111;
+      color: white;
+    }
+
+    main {
+      max-width: 650px;
+      margin: auto;
+      padding: 25px;
+      background: #222;
+      border-radius: 15px;
+    }
+
+    h1 {
+      color: #ff72b6;
+    }
+
+    label {
+      display: block;
+      margin-top: 20px;
+      margin-bottom: 8px;
+    }
+
+    input, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border: 1px solid #555;
+      border-radius: 8px;
+      background: #181818;
+      color: white;
+      font: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 22px;
+      border: none;
+      border-radius: 8px;
+      background: #ff72b6;
+      color: #111;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>MovaScript Feedback Centre</h1>
+
+    <p>
+      Have a suggestion, comment, or feedback about
+      MovaScript? Share it here!
+    </p>
+
+    <form id="feedback-form">
+
+      <label for="name">Name (optional)</label>
+      <input
+        type="text"
+        id="name"
+        name="name"
+        maxlength="60"
+        placeholder="Your name"
+      >
+
+      <label for="comment">Your comment</label>
+      <textarea
+        id="comment"
+        name="comment"
+        rows="7"
+        maxlength="2000"
+        placeholder="Write your comment here..."
+        required
+      ></textarea>
+
+      <button type="submit">Submit comment</button>
+
+    </form>
+  </main>
+</body>
+</html>
+
