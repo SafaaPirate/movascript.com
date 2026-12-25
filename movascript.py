@@ -13,6 +13,7 @@ updated_memories = {}
 last_var = None
 last_input = ""
 
+
 def parse_value(raw):
     raw = raw.strip()
     if raw.lstrip("-").isdigit():
@@ -21,6 +22,7 @@ def parse_value(raw):
         return float(raw)
     except ValueError:
         return raw
+
 
 def load_vault():
     if not os.path.exists(VAULT_FILE):
@@ -49,6 +51,7 @@ def load_vault():
                 elif section == "updated" and k.startswith("keep/updated/memory#"):
                     updated_memories[k[20:]] = val
 
+
 def save_vault():
     with open(VAULT_FILE, "w") as f:
         f.write("vault-memory-client:\n")
@@ -65,6 +68,7 @@ def save_vault():
         for k, v in updated_memories.items():
             f.write(f"keep/updated/memory#{k}={v}\n")
 
+
 def get_value_by_id(id_str, search_memories=True):
     for k, v in variables.items():
         if f"{{{id_str}}}" in k or k == id_str:
@@ -74,6 +78,7 @@ def get_value_by_id(id_str, search_memories=True):
             if f"{{{id_str}}}" in k or k == id_str:
                 return v
     return 0
+
 
 def eval_gt_lt(expr_line):
     is_gt = expr_line.startswith("GT")
@@ -92,6 +97,7 @@ def eval_gt_lt(expr_line):
         current_val = 0.0
 
     return (current_val > target_num) if is_gt else (current_val < target_num)
+
 
 def run_lines(lines):
     global last_var, last_input
@@ -123,12 +129,12 @@ def run_lines(lines):
                         print(f"[Error: {clean} not found]")
             i += 1
 
-        # 3. Declare Variable: store-variable;name#...id{...}:
+        # 3. Declare Variable
         elif line.startswith("store-variable;") and line.endswith(":"):
             last_var = line[15:-1]
             i += 1
 
-        # 4. Store Value: store-value;val:
+        # 4. Store Value
         elif line.startswith("store-value;") and line.endswith(":"):
             val = line[12:-1]
             if last_var:
@@ -136,7 +142,7 @@ def run_lines(lines):
                 save_vault()
             i += 1
 
-        # 4b. Shorthand Store (any dynamic value): store:<value>; or store;<value>:
+        # 4b. Shorthand Store
         elif (line.startswith("store:") and line.endswith(";")) or (line.startswith("store;") and line.endswith(":")):
             raw_val = line[6:-1]
             target_key = last_var if last_var else "default"
@@ -144,24 +150,24 @@ def run_lines(lines):
             save_vault()
             i += 1
 
-        # 5. User Input: input.text=*(prompt)*
+        # 5. User Input
         elif line.startswith("input.text=*") and line.endswith("*"):
             prompt = line[12:-1].strip("()")
             last_input = input(f"{prompt}: ")
             i += 1
 
-        # 6. Capture Input: store=info-user-gave;
+        # 6. Capture Input
         elif line == "store=info-user-gave;":
             i += 1
 
-        # 7. Save Memory: keep/in/memory#<name>id{<id>}
+        # 7. Save Memory
         elif line.startswith("keep/in/memory#"):
             mem_key = line.split("#", 1)[1]
             memories[mem_key] = parse_value(last_input)
             save_vault()
             i += 1
 
-        # 8. Update Memory (auto-archives previous value to erased memory:=)
+        # 8. Update Memory
         elif line.startswith("keep/updated/memory#"):
             mem_key = line.split("#", 1)[1]
             new_val = parse_value(last_input)
@@ -173,7 +179,7 @@ def run_lines(lines):
             save_vault()
             i += 1
 
-        # 9. Erase Memory (2-line block): erase: -> <name>id#{<id>}
+        # 9. Erase Memory
         elif line == "erase:":
             if i + 1 < len(lines):
                 raw_target = lines[i + 1].strip()
@@ -183,13 +189,13 @@ def run_lines(lines):
                     save_vault()
             i += 2
 
-        # 10. Recall Memory: apply(memory#<name>id{<id>});
+        # 10. Recall Memory
         elif line.startswith("apply(memory#") and line.endswith(");"):
             mem_key = line[13:-2]
             last_var = mem_key
             i += 1
 
-        # 11. Conditionals: (If): / (if): / (If) match:
+        # 11. Conditionals
         elif line.startswith("(If)") or line.startswith("(if)"):
             cond_line = lines[i + 1].strip()
             then_line = lines[i + 2].strip()
@@ -213,7 +219,7 @@ def run_lines(lines):
             elif cond_line.startswith("GT") or cond_line.startswith("LT"):
                 passed = eval_gt_lt(cond_line)
 
-            # Collect all consecutive action lines under (then) until blank line or next block
+            # Collect all consecutive action lines under (then)
             action_lines = []
             j = i + 3
             while j < len(lines):
@@ -227,12 +233,12 @@ def run_lines(lines):
                 run_lines(action_lines)
             i = j
 
-        # 11b. Standalone GT / LT check (e.g., inside a (then) block)
+        # 11b. Standalone GT / LT check
         elif line.startswith("GT") or line.startswith("LT"):
             print(eval_gt_lt(line))
             i += 1
 
-        # 12. Operations: operation:<math>, <repeat>, <forever>
+        # 12. Operations
         elif line.startswith("operation:<"):
             op_type = line[11:-1]
             block = []
@@ -253,36 +259,47 @@ def run_lines(lines):
                             id1 = re.search(r"\{(.*?)\}", left_part).group(1)
                             id2 = re.search(r"\{(.*?)\}", right_part).group(1)
                             v1, v2 = float(get_value_by_id(id1)), float(get_value_by_id(id2))
-                            if op == "add": res = v1 + v2
-                            elif op == "sub": res = v1 - v2
-                            elif op == "mul": res = v1 * v2
-                            elif op == "div": res = v1 / v2
+                            if op == "add":
+                                res = v1 + v2
+                            elif op == "sub":
+                                res = v1 - v2
+                            elif op == "mul":
+                                res = v1 * v2
+                            elif op == "div":
+                                res = v1 / v2
                             if res.is_integer():
                                 res = int(res)
-Use code with caution.
-variables["math_result"] = res
-save_vault()
-print(res)
-elif op_type == "repeat":
-count = 1
-body = []
-for b_line in block:
-if b_line.startswith("@intensity-") and b_line.endswith("-"):
-count = int(b_line[11:-1])
-else:
-body.append(b_line)
-for _ in range(count):
-run_lines(body)
-elif op_type == "forever":
-for _ in range(50):
-run_lines(block)
-i += 1
-else:
-i += 1
+
+                variables["math_result"] = res
+                save_vault()
+                print(res)
+
+            elif op_type == "repeat":
+                count = 1
+                body = []
+                for b_line in block:
+                    if b_line.startswith("@intensity-") and b_line.endswith("-"):
+                        count = int(b_line[11:-1])
+                    else:
+                        body.append(b_line)
+                for _ in range(count):
+                    run_lines(body)
+
+            elif op_type == "forever":
+                for _ in range(50):
+                    run_lines(block)
+
+            i += 1
+
+        else:
+            i += 1
+
+
 target_file = sys.argv[1] if len(sys.argv) > 1 else CODE_FILE
 load_vault()
+
 if os.path.exists(target_file):
-with open(target_file, "r") as file:
-run_lines(file.read().splitlines())
+    with open(target_file, "r") as file:
+        run_lines(file.read().splitlines())
 else:
-print(f"Create '{target_file}' to run your MovaScript code!")
+    print(f"Create '{target_file}' to run your MovaScript code!")
