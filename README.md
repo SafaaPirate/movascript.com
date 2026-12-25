@@ -4,7 +4,7 @@ This language purpose is to create, keep, update, erase memories and archive era
 # MovaScript (`.mova`)
 
 **MovaScript** is a lightweight, Turing-complete programming language designed with a built-in persistent memory vault (`mova.vault`)—allowing developers to store, recall, update, and archive variables and user memories without complex databases or APIs.
-Explore some features! 
+We will explore some features. 
 ---
 
 ## Quick Start
@@ -18,7 +18,7 @@ Explore some features!
 
 ---
 
-## Official Syntax Guide
+## Official Syntax Guide and suitable Examples 
 
 ### 1. Comments
 Wrap any note in vertical bars | ... | so the interpreter ignores it:
@@ -60,6 +60,8 @@ store-value;100:
 * **Update memory (automatically archives old value):**
   
   keep/updated/memory#userpassid{p1}
+
+  note:When using this, kindly open mova.vault file, save updated memories there. To know how to do that, scroll down to Persistent Storage column. 
   
 * **Erase memory:**
   
