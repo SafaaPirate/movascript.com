@@ -95,6 +95,41 @@
 
     </form>
   </main>
+  
+<script>
+const form = document.getElementById("feedback-form");
+
+form.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const name =
+    document.getElementById("name").value.trim() || "Anonymous";
+
+  const comment =
+    document.getElementById("comment").value.trim();
+
+  if (!comment) {
+    alert("Please write a comment first!");
+    return;
+  }
+
+  const recipient = "safaaakbar2201@gmail.com";
+
+  const subject = encodeURIComponent("MovaScript Feedback");
+
+  const body = encodeURIComponent(
+    "New MovaScript feedback!\n\n" +
+    "Name: " + name + "\n\n" +
+    "Comment:\n" + comment
+  );
+
+  window.location.href =
+    "mailto:" + recipient +
+    "?subject=" + subject +
+    "&body=" + body;
+});
+</script>
+
 </body>
 </html>
 
