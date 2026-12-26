@@ -96,39 +96,48 @@
     </form>
   </main>
   
+
 <script>
-const form = document.getElementById("feedback-form");
+document.addEventListener("DOMContentLoaded", function () {
+  const form = document.getElementById("feedback-form");
 
-form.addEventListener("submit", function(event) {
-  event.preventDefault();
-
-  const name =
-    document.getElementById("name").value.trim() || "Anonymous";
-
-  const comment =
-    document.getElementById("comment").value.trim();
-
-  if (!comment) {
-    alert("Please write a comment first!");
+  if (!form) {
+    console.error("Feedback form not found!");
     return;
   }
 
-  const recipient = "safaaakbar2201@gmail.com";
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
 
-  const subject = encodeURIComponent("MovaScript Feedback");
+    const name =
+      document.getElementById("name").value.trim() || "Anonymous";
 
-  const body = encodeURIComponent(
-    "New MovaScript feedback!\n\n" +
-    "Name: " + name + "\n\n" +
-    "Comment:\n" + comment
-  );
+    const comment =
+      document.getElementById("comment").value.trim();
 
-  window.location.href =
-    "mailto:" + recipient +
-    "?subject=" + subject +
-    "&body=" + body;
+    if (!comment) {
+      alert("Please write a comment first!");
+      return;
+    }
+
+    const recipient = "safaaakbar2201@gmail.com";
+
+    const subject = encodeURIComponent("MovaScript Feedback");
+
+    const body = encodeURIComponent(
+      "New MovaScript feedback!\n\n" +
+      "Name: " + name + "\n\n" +
+      "Comment:\n" + comment
+    );
+
+    window.location.href =
+      "mailto:" + recipient +
+      "?subject=" + subject +
+      "&body=" + body;
+  });
 });
 </script>
+
 
 </body>
 </html>
